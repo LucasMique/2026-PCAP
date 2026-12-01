@@ -105,14 +105,20 @@ public class Fliperama {
     }
 
     static void cadastrar(ArrayList<Jogador> jogadores) {
-        Jogador novo = new Jogador();    // uma ficha em branco
+    Jogador novo = new Jogador();    // uma ficha em branco
 
-        titulo("NOVO JOGADOR");
-        novo.apelido = lerTexto("Apelido");
-        novo.partidas = 0;
-        jogadores.add(novo);             // a ficha inteira entra na lista
-        System.out.println("Jogador " + novo.apelido + " cadastrado.");
+    titulo("NOVO JOGADOR");
+    novo.apelido = lerTexto("Apelido");
+
+    if (buscar(jogadores, novo.apelido) != -1) {
+        System.out.println("Esse apelido ja esta cadastrado.");
+        return;
     }
+
+    novo.partidas = 0;
+    jogadores.add(novo);             // a ficha inteira entra na lista
+    System.out.println("Jogador " + novo.apelido + " cadastrado.");
+}
 
     static void listar(ArrayList<Jogador> jogadores) {
         Jogador j;
