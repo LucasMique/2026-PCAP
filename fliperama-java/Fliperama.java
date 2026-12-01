@@ -104,20 +104,43 @@ public class Fliperama {
         leitor.close();
     }
 
-    static void cadastrar(ArrayList<Jogador> jogadores) {
-    Jogador novo = new Jogador();    // uma ficha em branco
+    static void cadastrar(ArrayList<Jogador> jogadores) throws IOException {
+        Jogador novo = new Jogador();    // uma ficha em branco
 
-    titulo("NOVO JOGADOR");
-    novo.apelido = lerTexto("Apelido");
+        titulo("NOVO JOGADOR");
+        novo.apelido = lerTexto("Apelido").trim();
 
-    if (buscar(jogadores, novo.apelido) != -1) {
-        System.out.println("Esse apelido ja esta cadastrado.");
+        if (novo.apelido.isEmpty() || novo.apelido.contains(",")) {
+            System.out.println("Apelido vazio ou com virgula nao vale.");
+            return;
+        }
+
+        if (buscar(jogadores, novo.apelido) != -1) {
+            System.out.println("Esse apelido ja esta cadastrado.");
+            return;
+        }
+
+        novo.partidas = 0;
+        jogadores.add(novo);             // a ficha inteira entra na lista
+        salvar(jogadores);
+        System.out.println("Jogador " + novo.apelido + " cadastrado.");
+    }
+
+    static void excluir(ArrayList<Jogador> jogadores) throws IOException {
+    String quem;
+    int pos;
+
+    titulo("EXCLUIR JOGADOR");
+    quem = lerTexto("Apelido de quem sai");
+    pos = buscar(jogadores, quem);
+    if (pos == -1) {
+        System.out.println("Apelido nao encontrado.");
         return;
     }
 
-    novo.partidas = 0;
-    jogadores.add(novo);             // a ficha inteira entra na lista
-    System.out.println("Jogador " + novo.apelido + " cadastrado.");
+    jogadores.remove(pos);
+    salvar(jogadores);
+    System.out.println("Jogador " + quem + " excluido.");
 }
 
     static void listar(ArrayList<Jogador> jogadores) {
@@ -185,15 +208,15 @@ public class Fliperama {
     }
 
     static String lerJogada() {
-    String jogada = lerTexto("pedra, papel ou tesoura");
+    String jogada = lerTexto("pedra, papel ou tesoura").trim().toLowerCase();
 
     while (!jogada.equals("pedra") && !jogada.equals("papel") && !jogada.equals("tesoura")) {
-        jogada = lerTexto("Jogada invalida! pedra, papel ou tesoura");
+        jogada = lerTexto("Jogada invalida! pedra, papel ou tesoura").trim().toLowerCase();
     }
     return jogada;
 }
 
-static void jogarPedraPapel(ArrayList<Jogador> jogadores) {
+static void jogarPedraPapel(ArrayList<Jogador> jogadores) throws IOException {
     Jogador jogador;
     String quem, sua, minha;
     int pos;
@@ -213,12 +236,15 @@ static void jogarPedraPapel(ArrayList<Jogador> jogadores) {
         System.out.println("Empate!");
     } else if (vence(sua, minha)) {
         System.out.println("Voce venceu, " + quem + "!");
+        salvar(jogadores);
     } else {
         System.out.println("Eu venci!");
+        salvar(jogadores);
     }
 
     jogador = jogadores.get(pos);
     jogador.partidas = jogador.partidas + 1;   // empate tambem e partida jogada
+    salvar(jogadores);
 }
 
      static void mostrarMenu() {
@@ -228,7 +254,8 @@ static void jogarPedraPapel(ArrayList<Jogador> jogadores) {
         System.out.println("[1] Adivinhe o Numero");
         System.out.println("[2] Cadastrar jogador");
         System.out.println("[3] Listar jogadores");
-        System.out.println("[4] Pedra, Papel e Tesoura");
+        System.out.println("[4] Excluir jogadores");
+        System.out.println("[5] Pedra, Papel ou Tesoura");
         System.out.println("[0] Sair");
         linha();
     }
@@ -239,7 +266,7 @@ static void jogarPedraPapel(ArrayList<Jogador> jogadores) {
 
         carregar(jogadores);
         mostrarMenu();
-        opcao = lerNumero("Sua escolha", 0, 4);
+        opcao = lerNumero("Sua escolha", 0, 5);
         while (opcao != 0) {
             if (opcao == 1) {
                 jogarAdivinhe(jogadores);
@@ -247,14 +274,34 @@ static void jogarPedraPapel(ArrayList<Jogador> jogadores) {
                 cadastrar(jogadores);
             } else if (opcao == 3) {
                 listar(jogadores);
+            } else if (opcao == 4) {
+                excluir(jogadores);
             } else {
                 jogarPedraPapel(jogadores);
             }
             mostrarMenu();
-            opcao = lerNumero("Sua escolha", 0, 4);
+            opcao = lerNumero("Sua escolha", 0, 5);
         }
 
         salvar(jogadores);
         titulo("Ate a proxima!");
     }
 }
+
+/* opcao = lerNumero("Sua escolha", 0, 5);
+while (opcao != 0) {
+    if (opcao == 1) {
+        jogarAdivinhe(jogadores);
+    } else if (opcao == 2) {
+        cadastrar(jogadores);
+    } else if (opcao == 3) {
+        listar(jogadores);
+    } else if (opcao == 4) {
+        jogarPedraPapel(jogadores);
+    } else {
+        excluir(jogadores);
+    }
+    mostrarMenu();
+    opcao = lerNumero("Sua escolha", 0, 5);
+}
+*/
