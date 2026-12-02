@@ -57,6 +57,16 @@ int buscar(char apelidos[][TAM_APELIDO], int qtd, char procurado[]) {
     return -1;
 }
 
+void salvar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
+    FILE *arquivo = fopen(ARQUIVO, "w");
+    int i;
+
+    for (i = 0; i < qtd; i++) {
+        fprintf(arquivo, "%s,%d\n", apelidos[i], partidas[i]);
+    }
+    fclose(arquivo);
+}
+
 int cadastrar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     char novo[TAM_APELIDO];
 
@@ -77,8 +87,8 @@ int cadastrar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     strcpy(apelidos[qtd], novo);
     partidas[qtd] = 0;
     printf("Jogador %s cadastrado.\n", novo);
-    return qtd + 1;
     salvar(apelidos, partidas, qtd);
+    return qtd + 1;
 }
 
 void listar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
@@ -122,16 +132,6 @@ void jogar_advinhe(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     printf("Acertou em %d tentativas, %s!\n", tentativas, quem);
     partidas[pos] = partidas[pos] + 1;
     salvar(apelidos, partidas, qtd);
-}
-
-void salvar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
-    FILE *arquivo = fopen(ARQUIVO, "w");
-    int i;
-
-    for (i = 0; i < qtd; i++) {
-        fprintf(arquivo, "%s,%d\n", apelidos[i], partidas[i]);
-    }
-    fclose(arquivo);
 }
 
 int carregar(char apelidos[][TAM_APELIDO], int partidas[]) {
