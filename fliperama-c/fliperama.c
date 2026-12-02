@@ -103,6 +103,28 @@ void listar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     }
 }
 
+int excluir(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
+    char quem[TAM_APELIDO];
+    int pos, i;
+
+    titulo("EXCLUIR JOGADOR");
+    ler_texto("Apelido de quem sai", quem);
+    pos = buscar(apelidos, qtd, quem);
+    if (pos == -1) {
+        printf("Apelido nao encontrado.\n");
+        return qtd;
+    }
+
+    for (i = pos + 1; i < qtd; i++) {
+        strcpy(apelidos[i - 1], apelidos[i]);
+        partidas[i - 1] = partidas[i];
+    }
+    qtd = qtd - 1;
+    salvar(apelidos, partidas, qtd);
+    printf("Jogador %s excluido.\n", quem);
+    return qtd;
+}
+
 void jogar_advinhe(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     char quem[TAM_APELIDO];
     int pos, segredo, palpite, tentativas;
@@ -155,6 +177,7 @@ void mostrar_menu() {
     printf("[1] Advinhe o Numero\n");
     printf("[2] Cadastrar jogador\n");
     printf("[3] Listar jogadores\n");
+    printf("[4] Excluir jogador\n");
     printf("[0] Sair\n");
     linha();
 }
@@ -168,17 +191,19 @@ int main() {
     qtd = carregar(apelidos, partidas);
 
     mostrar_menu();
-    opcao = ler_numero("Sua escolha", 0, 3);
+    opcao = ler_numero("Sua escolha", 0, 4);
     while (opcao !=0) {
         if (opcao == 1) {
             jogar_advinhe(apelidos, partidas, qtd);
         } else if (opcao == 2) {
             qtd = cadastrar(apelidos, partidas, qtd);
-        } else {
+        } else if (opcao == 3) {
             listar(apelidos, partidas, qtd);
-        }
+        } else {
+            qtd = excluir(apelidos, partidas, qtd);
+        }   
         mostrar_menu();
-        opcao = ler_numero("Sua escolha", 0, 3);
+        opcao = ler_numero("Sua escolha", 0, 4);
     }
 
     salvar(apelidos, partidas, qtd);
